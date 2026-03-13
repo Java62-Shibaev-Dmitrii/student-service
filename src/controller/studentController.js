@@ -32,50 +32,37 @@ export const deleteStudent = (req, res) => {
 export const updateStudent = (req, res) => {
     const student = repo.updateStudent(+req.params.id, req.body);
     if (student) {
-        const {scores, ...studentWithoutPassword} = student;
-        res.json(studentWithoutPassword);
+        const {scores, ...studentWithoutScores} = student;
+        res.json(studentWithoutScores);
     } else {
         res.status(404).send();
     }
 }
 
 export const addScore = (req, res) => {
-    const student = repo.addScore(+req.params.id, req.body);
-    if (student) {
-            const {password, ...studentWithoutPassword} = student;
-        res.json(studentWithoutPassword);
+    const success = repo.addScore(+req.params.id, req.body.examName, +req.body.score);
+    if (success) {
+        res.status(204).send();
     } else {
         res.status(404).send();
     }
 }
 
-
 export const findByName = (req, res) => {
-    const student = repo.findByName(req.params.name);
-    if (student) {
-        const {password, ...studentWithoutPassword} = student;
-        res.json(studentWithoutPassword);
-    } else {
-        res.status(404).send();
-    }
+    const students = repo.findByName(req.params.name);
+    const studentsWithoutPasswords = students.map(student => ({...student, password: undefined}))
+    res.json(studentsWithoutPasswords);
 }
 
 export const countByNames = (req, res) => {
-    const names = Array.isArray(req.query.names)? req.query.names : [req.query.names];
-    const count = repo.countByNames(names);
-    if (count === null) {
-        res.status(404).send();
-    }
-    res.json(count);
+    const names = req.query.names;
+    const list = Array.isArray(names) ? names : [names];
+    const count = repo.countByNames(list);
+    res.json(count)
 }
 
 export const findByMinScore = (req, res) => {
-    const {exam, score} = req.params;
-    const student = repo.findByMinScore(exam, +score);
-    if (student) {
-        const {password, ...studentWithoutPassword} = student;
-        res.json(studentWithoutPassword);
-    }   else {
-        res.status(404).send();
-    }
+    const students = repo.findByMinScore(req.params.exam, +req.params.minScore);
+    const studentsWithoutPasswords = students.map(student => ({...student, password: undefined}))
+    res.json(studentsWithoutPasswords);
 }
