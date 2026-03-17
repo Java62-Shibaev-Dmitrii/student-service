@@ -1,7 +1,10 @@
-import * as repo from '../repository/studentRepository.js';
+import * as service from '../service/studentService.js';
+import {addStudentSchema, scoreSchema, updateStudentSchema} from "../validator/studentValidator.js";
 
 export const addStudent = async (req, res) => {
-    const success =await repo.addStudent(req.body);
+    const {error} = addStudentSchema.validate(req.body);
+    if (error) return res.status(400).send({error: details[0].message});
+    const success = await service.addStudent(req.body);
     if (success) {
         res.status(204).send();
     } else {
@@ -10,37 +13,39 @@ export const addStudent = async (req, res) => {
 }
 
 export const findStudent = async (req, res) => {
-    const student = await repo.findStudent(+req.params.id);
+    const student = await service.findStudent(+req.params.id);
     if (student) {
-        const {password, ...studentWithoutPassword} = student;
-        res.json(studentWithoutPassword);
+        res.json(student);
     } else {
         res.status(404).send();
     }
 }
 
 export const deleteStudent = async (req, res) => {
-    const student = await repo.deleteStudent(+req.params.id);
+    const student = await service.deleteStudent(+req.params.id);
     if (student) {
-        const {password, ...studentWithoutPassword} = student;
-        res.json(studentWithoutPassword);
+        res.json(student);
     } else {
         res.status(404).send();
     }
 }
 
 export const updateStudent = async (req, res) => {
-    const student = await repo.updateStudent(+req.params.id, req.body);
+    const {error} = updateStudentSchema.validate(req.body);
+    if (error) return res.status(400).send({error: details[0].message});
+
+    const student = await service.updateStudent(+req.params.id, req.body);
     if (student) {
-        const {scores, ...studentWithoutScores} = student;
-        res.json(studentWithoutScores);
+        res.json(student);
     } else {
         res.status(404).send();
     }
 }
 
 export const addScore = async (req, res) => {
-    const success = await repo.addScore(+req.params.id, req.body.examName, +req.body.score);
+    const {error} = scoreSchema.validate(req.body);
+    if (error) return res.status(400).send({error: details[0].message});
+    const success = await service.addScore(+req.params.id, req.body.examName, +req.body.score);
     if (success) {
         res.status(204).send();
     } else {
@@ -49,19 +54,17 @@ export const addScore = async (req, res) => {
 }
 
 export const findByName = async (req, res) => {
-    const students = await repo.findByName(req.params.name);
-    const studentsWithoutPasswords = students.map(student => ({...student, password: undefined}))
-    res.json(studentsWithoutPasswords);
+    const students = await service.findByName(req.params.name);
+    res.json(students);
 }
 
 export const countByNames = async (req, res) => {
-    const list = [].concat(req.query.names);
-    const count = await repo.countByNames(list);
+    const names = [].concat(req.query.names);
+    const count = await service.countByNames(names);
     res.json(count)
 }
 
 export const findByMinScore = async (req, res) => {
-    const students = await repo.findByMinScore(req.params.exam, +req.params.minScore);
-    const studentsWithoutPasswords = students.map(student => ({...student, password: undefined}))
-    res.json(studentsWithoutPasswords);
+    const students = await service.findByMinScore(req.params.exam, +req.params.minScore);
+    res.json(students);
 }
